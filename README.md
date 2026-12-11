@@ -138,4 +138,4 @@ Nothing has been proposed and declined yet.
 
 ## License
 
-tmux-claude-tabs is released under the MIT License, copyright 2026 Dustin Dowell. The full license text is in [LICENSE](LICENSE).
+tmux-claude-tabs is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
