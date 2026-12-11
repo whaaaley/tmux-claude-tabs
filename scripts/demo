@@ -1,0 +1,81 @@
+#!/bin/bash
+# Records the README's demo GIF on sway: a throwaway tmux server in a floating Alacritty window,
+# with the real tmux-claude-tabs binary driving its tabs the way Claude Code's hooks would.
+# Usage: scripts/demo [output.gif], from the repository's root; it writes docs/demo.gif by default.
+# Needs sway, alacritty, wf-recorder, ffmpeg, jq, tmux and git, with tmux-claude-tabs on PATH.
+set -euo pipefail
+
+gif=$(realpath -m "${1:-docs/demo.gif}")
+work=$(mktemp -d)
+sock="tabs-demo-$$"
+t() { tmux -L "$sock" "$@"; }
+trap 't kill-server 2>/dev/null || true; rm -rf "$work"' EXIT
+
+# An empty git repository named for the project, so the shell's prompt shows that name alone.
+mkdir "$work/tmux-claude-tabs"
+git -C "$work/tmux-claude-tabs" init -q -b main
+
+# The focused pane runs the user's own shell; the others run nothing, so only their tabs show.
+t -f "$HOME/.tmux.conf" new-session -d -s demo -n claude -x 100 -y 8 -c "$work/tmux-claude-tabs"
+t set-option -g status-right ''
+for name in api tests docs review; do t new-window -d -n "$name" -c "$work" "exec sleep infinity"; done
+t select-window -t :0
+path=$(t display-message -p '#{socket_path}')
+pane() { t display-message -p -t ":$1" '#{pane_id}'; }
+
+# Drives one tab through the real binary, reaching this server alone through TMUX.
+tabs() { TMUX="$path,0,0" TMUX_PANE="$(pane "$1")" XDG_RUNTIME_DIR="$work" tmux-claude-tabs "$2"; }
+
+# Types a line into the focused pane a character at a time, as a person would, then runs it.
+say() {
+  local line="echo '$1'" i
+  for ((i = 0; i < ${#line}; i++)); do
+    t send-keys -t :0 -l "${line:i:1}"
+    sleep 0.03
+  done
+  sleep 0.3
+  t send-keys -t :0 Enter
+}
+
+alacritty --class tabs-demo -o 'window.dimensions.columns=100' -o 'window.dimensions.lines=8' -e tmux -L "$sock" attach -t demo &
+term=$!
+sleep 1.5
+swaymsg -q '[app_id=tabs-demo] floating enable, border none, move position center'
+sleep 0.8
+geometry=$(swaymsg -t get_tree | jq -r '.. | objects | select(.app_id? == "tabs-demo") | .rect | "\(.x),\(.y) \(.width)x\(.height)"')
+# Keys sent before the shell is ready are lost and fail the first command, so wait for its prompt,
+# then clear the screen.
+sleep 1.5
+t send-keys -t :0 clear Enter
+sleep 0.5
+
+wf-recorder -y -g "$geometry" -f "$work/demo.mp4" >/dev/null 2>&1 &
+rec=$!
+sleep 1
+
+say 'api and docs start working: their tabs turn orange'
+tabs 1 on
+tabs 3 on
+sleep 1.5
+say 'tests asks you a question: its tab blinks'
+tabs 2 ask
+sleep 4
+say 'docs finishes: its tab goes plain'
+tabs 3 off
+sleep 1.5
+say 'you answer tests: it works again, then finishes'
+tabs 2 on
+sleep 1.5
+tabs 2 off
+tabs 1 off
+sleep 2
+
+kill -INT "$rec"
+wait "$rec" || true
+kill "$term" 2>/dev/null || true
+
+# A two-pass palette with Lanczos scaling at 15 fps keeps the GIF sharp and small.
+mkdir -p "$(dirname "$gif")"
+ffmpeg -y -i "$work/demo.mp4" -vf "fps=15,scale=iw:ih:flags=lanczos,palettegen" "$work/palette.png" >/dev/null 2>&1
+ffmpeg -y -i "$work/demo.mp4" -i "$work/palette.png" -lavfi "fps=15,scale=iw:ih:flags=lanczos [x]; [x][1:v] paletteuse" "$gif" >/dev/null 2>&1
+echo "wrote $gif"

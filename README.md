@@ -2,6 +2,10 @@
 
 tmux-claude-tabs shows what each [Claude Code](https://claude.com/claude-code) session is doing on its tmux window tab. The tab turns orange while Claude works, blinks while Claude asks you a question with its AskUserQuestion prompt, and goes back to plain when Claude is done or idle. Claude Code's hooks run it; you install those hooks once.
 
+![A tmux bar where the api and docs tabs turn orange, the tests tab blinks, and each goes plain when it finishes](docs/demo.gif)
+
+<sub>The demo drives the tabs with the real binary on a throwaway tmux server, the way Claude Code's hooks would; [scripts/demo](scripts/demo) records it again.</sub>
+
 The program starts in `main.go`.
 
 ## Background
@@ -98,6 +102,7 @@ Hooks can fire close together, such as the end of one tool and the start of the 
 - `go.mod`: the module, `github.com/whaaaley/tmux-claude-tabs`, and the Go version it builds with.
 - `tabs/`: the code and its tests: the commands, the blink, the lock, the settings merge, and the tmux calls behind an interface the unit tests replace.
 - `scripts/check`: runs the lint and test checks in [Testing instructions](#testing-instructions).
+- `scripts/demo` and `docs/demo.gif`: the script records the GIF at the top of this README on sway, in a floating Alacritty window with a tmux server of its own, and writes it to `docs/demo.gif`.
 - `.github/workflows/check.yaml`: runs those checks, with tmux installed for the integration tests, on every pull request and before each release.
 - `.github/workflows/release.yaml`, `scripts/ci/build-binaries.sh` and `scripts/ci/create-release.sh`: on every push to `main`, run the checks, build binaries for Linux and macOS on amd64 and arm64 with a checksums file, and publish them as a GitHub release tagged `v0.1.<run>`, where `<run>` is the workflow's run number. The build runs without a write token; a separate job with a fresh checkout publishes the files.
 - `decisions.toml`: the project's decision log, checked with [decide](https://github.com/whaaaley/decide).
