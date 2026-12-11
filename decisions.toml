@@ -1,0 +1,86 @@
+version = 2
+unclaimed = []
+ignore = [".git/**", ".saga/**", "chapters/**", "sagas/**", "scripts/review", "tools.config.json", "PLAN.md", "TODO.md"]
+
+[keys]
+"code.language" = { scope = "project", values = ["go", "shell"] }
+
+[[decision]]
+id = "D-0001"
+title = "Write tmux-claude-tabs in Go"
+files = ["go.mod", "**/*.go"]
+decided_by = "Dustin"
+date = 2026-12-11
+rules = [{ key = "code.language", op = "=", value = "go" }]
+claims = [{ op = "contains", value = "module github.com/whaaaley/tmux-claude-tabs" }]
+body = """
+The user chose Go over the shell script it replaces.
+Go merges the hooks into Claude Code's settings JSON safely, gives the blink process a testable lifecycle, and ships as one static binary per platform like rofi-apps.
+Rejected: a bash script with jq, which edits settings through string tooling and leaves the blink untestable.
+"""
+
+[[decision]]
+id = "D-0002"
+title = "One binary with on, ask, off, install and uninstall"
+files = ["tabs/**/*.go"]
+decided_by = "Claude (tmux-claude-tabs session)"
+date = 2026-12-11
+claims = [
+  { op = "contains", value = "\"on\"" },
+  { op = "contains", value = "\"ask\"" },
+  { op = "contains", value = "\"off\"" },
+  { op = "contains", value = "\"install\"" },
+  { op = "contains", value = "\"uninstall\"" },
+]
+body = """
+Claude Code's hooks call on, ask and off; install and uninstall add and remove exactly those hooks in ~/.claude/settings.json.
+Rejected: a separate installer script, which would duplicate the list of hooks the binary owns.
+"""
+
+[[decision]]
+id = "D-0003"
+title = "Read the working color from the tmux option @claude-tabs-working-bg"
+files = ["tabs/**/*.go"]
+decided_by = "Claude (tmux-claude-tabs session)"
+date = 2026-12-11
+claims = [{ op = "contains", value = "@claude-tabs-working-bg" }]
+body = """
+A tmux option lets each user match their own theme in ~/.tmux.conf, with #6d4336 as the default.
+Rejected: a flag on every hook command, which would repeat the color in each settings entry.
+"""
+
+[[decision]]
+id = "D-0004"
+title = "Blink in a detached process tracked by the window option @claude-tabs-blink"
+files = ["tabs/**/*.go"]
+decided_by = "Claude (tmux-claude-tabs session)"
+date = 2026-12-11
+claims = [{ op = "contains", value = "@claude-tabs-blink" }]
+body = """
+A hook must return at once, so the blink runs in its own process, and the window option holding its pid lets the next subcommand stop it.
+Rejected: a tmux blink attribute, which Alacritty does not draw reliably.
+"""
+
+[[decision]]
+id = "D-0005"
+title = "MIT License, copyright Dustin Dowell"
+files = ["LICENSE"]
+decided_by = "Dustin"
+date = 2026-12-11
+claims = [{ op = "contains", value = "Dustin Dowell" }]
+body = """
+A personal project on the whaaaley GitHub account, licensed like rofi-apps and chromium-keybinds.
+"""
+
+[[decision]]
+id = "D-0006"
+title = "Install merges into settings.json on a best-effort concurrency contract"
+files = ["README.md"]
+decided_by = "Dustin"
+date = 2026-12-11
+claims = [{ op = "contains", value = "while no Claude Code session is saving its settings" }]
+body = """
+Install rereads ~/.claude/settings.json just before an atomic rename and merges again when it changed, up to three tries, so any edit made before that reread is kept.
+Claude Code takes no lock on the file, so a write in the moment between the final reread and the rename cannot be excluded; the user accepted that, and the README tells users to run install while no session is saving settings.
+Rejected: printing the hooks for the user to paste, which adds a manual step, and a backup before every write, which leaves files behind for a microsecond-wide race.
+"""

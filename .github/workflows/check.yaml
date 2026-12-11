@@ -1,0 +1,49 @@
+name: Check
+
+# The checks run on their own for a pull request and as the gate release.yaml calls before it tags.
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Every check shares one job and one setup, since GitHub bills each job by the started minute.
+  # Each step after the setup runs even when an earlier one failed, so one failure hides no other.
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # The integration tests start tmux servers of their own, and skip when tmux is missing.
+      - name: Install tmux
+        run: sudo apt-get install -y --no-install-recommends tmux
+
+      # gofmt exits 0 whether or not it lists files, so the step fails on any output instead.
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        if: ${{ !cancelled() }}
+        run: go vet ./...
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: go test ./...

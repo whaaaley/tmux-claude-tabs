@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+# Cuts a release once the checks pass, numbered by the workflow run, attaching the binaries and
+# checksums the build job left in dist/.
+# GitHub sets GITHUB_RUN_NUMBER on every run, so the tag and the run share one number.
+# The tag is semver, v0.1.<run>, and is never moved or reused, since a module proxy or registry caches each version for good.
+
+if [ -z "${GITHUB_RUN_NUMBER:-}" ]; then
+  echo "GITHUB_RUN_NUMBER is not set"
+  exit 1
+fi
+
+PREV_TAG=$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)
+RANGE="${PREV_TAG:+$PREV_TAG..HEAD}"
+NOTES=$(git log ${RANGE:-HEAD} --oneline)
+
+# A previous tag already at HEAD on a back-to-back deploy leaves an empty range, so the body still carries the head commit.
+NOTES=${NOTES:-$(git log -1 HEAD --oneline)}
+
+# The tag goes on the commit the checks ran on, since without --target gh tags the default branch's newest commit.
+gh release create "v0.1.$GITHUB_RUN_NUMBER" dist/* --target "$GITHUB_SHA" --title "Release v0.1.$GITHUB_RUN_NUMBER" --notes "$NOTES"
