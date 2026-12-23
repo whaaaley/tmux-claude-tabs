@@ -1,0 +1,2 @@
+reference = "../canon"
+include = [".github/actions/**", ".github/workflows/check.yaml", "scripts/check"]

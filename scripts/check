@@ -12,7 +12,11 @@ case "${1:-}" in
     go vet ./...
     ;;
   test)
-    go test ./...
+    # tabs builds the program with go build and starts tmux, and Go does not track what those read, so its tests always run again.
+    failed=0
+    go test $(go list ./... | grep -v '/tabs$') || failed=1
+    go test -count=1 ./tabs || failed=1
+    [ $failed = 0 ]
     ;;
   *)
     echo "usage: scripts/check lint|test" >&2

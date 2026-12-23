@@ -1,0 +1,63 @@
+[files]
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".2309e9e6ca13]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".293faa82a888]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".34062c20fbf1]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".41e813eee9de]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".a2c6a40db4b8]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".da492bf06baf]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".dea805a4b765]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".eb2f0af2c4a3]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".eb3ead66a913]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+
+[[files.".github/workflows/check.yaml".fb6abfd20860]]
+why = "tmux-claude-tabs has one Linux job that formats, vets and tests; canon's workflow also checks commits, rules and charts, and tests on three systems."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+[files."scripts/check"]
+
+[[files."scripts/check".41ea7f6812bb]]
+why = "tmux-claude-tabs's script holds its lint and tests, and names the one package Go must never reuse; canon's checks more."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with two checks; canon is a rules tool with seven."
+
+[[files."scripts/check".56be27aa5b23]]
+why = "tmux-claude-tabs's script holds its lint and tests, and names the one package Go must never reuse; canon's checks more."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with two checks; canon is a rules tool with seven."
