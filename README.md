@@ -108,6 +108,7 @@ Hooks can fire close together, such as the end of one tool and the start of the 
 - `.github/workflows/check.yaml`: runs those checks, with tmux installed for the integration tests, on every pull request and before each release.
 - `.github/workflows/release.yaml`, `scripts/ci/build-binaries.sh` and `scripts/ci/create-release.sh`: on every push to `main`, run the checks, build binaries for Linux and macOS on amd64 and arm64 with a checksums file, and publish them as a GitHub release tagged `v0.1.<run>`, where `<run>` is the workflow's run number. The build runs without a write token; a separate job with a fresh checkout publishes the files.
 - `decisions.toml`: the project's decision log, checked with [decide](https://github.com/whaaaley/decide).
+- `canon.toml` and `.canon-shared/`: the rules `canon check` holds the project to, the shared ones word for word as in the sibling projects.
 - `AGENTS.md` and `CLAUDE.md`: links to this README, for coding agents that look for those file names.
 
 ## Testing instructions

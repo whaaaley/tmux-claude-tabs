@@ -9,7 +9,7 @@ ignore = [".git/**", ".saga/**", "chapters/**", "sagas/**", "scripts/review", "t
 id = "D-0001"
 title = "Write tmux-claude-tabs in Go"
 files = ["go.mod", "**/*.go"]
-decided_by = "Dustin"
+decided_by = "the owner"
 date = 2026-12-11
 rules = [{ key = "code.language", op = "=", value = "go" }]
 claims = [{ op = "contains", value = "module github.com/whaaaley/tmux-claude-tabs" }]
@@ -63,20 +63,20 @@ Rejected: a tmux blink attribute, which Alacritty does not draw reliably.
 
 [[decision]]
 id = "D-0005"
-title = "MIT License, copyright Dustin Dowell"
+title = "MIT License, in the owner's name"
 files = ["LICENSE"]
-decided_by = "Dustin"
+decided_by = "the owner"
 date = 2026-12-11
 claims = [{ op = "contains", value = "Dustin Dowell" }]
 body = """
-A personal project on the whaaaley GitHub account, licensed like rofi-apps and chromium-keybinds.
+A personal project on the owner's GitHub account, licensed like rofi-apps and chromium-keybinds.
 """
 
 [[decision]]
 id = "D-0006"
 title = "Install merges into settings.json on a best-effort concurrency contract"
 files = ["README.md"]
-decided_by = "Dustin"
+decided_by = "the owner"
 date = 2026-12-11
 claims = [{ op = "contains", value = "while no Claude Code session is saving its settings" }]
 body = """
