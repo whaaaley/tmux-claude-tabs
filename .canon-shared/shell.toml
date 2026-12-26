@@ -15,17 +15,19 @@ misses = [
   "#!/usr/bin/env node\nswitch (a) {\n  case b in c:\n}\n",
 ]
 
-# A `(` where a command could start, holding a command. `$( )`, `<( )`, an array, a function's `()` and a program in awk or jq are something else.
+# A `(` where a command could start, holding a command, also after `if` or `while` when `then` or `do` follows on that line. `$( )`, `<( )`, an array, a function's `()` and a program in awk or jq are something else.
 [patterns.subshell-in-shell]
-regex = '\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*(?:[;&|{!]|\b(?:then|do|else))[ \t]+|[ \t]*)\([ \t]*(?:\n|[a-z][\w./-]*(?:[ \t]*[);&]|[ \t]+[^|=~&<>(!\s]))'
+regex = '\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*(?:[;&|{!]|\b(?:then|do|else))[ \t]+|[ \t]*)\([ \t]*(?:\n|[a-z][\w./-]*(?:[ \t]*[);&]|[ \t]+[^|=~&<>(!\s]))|\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*[;&|{])?[ \t]*(?:if|elif|while|until)[ \t]+\([ \t]*[a-z][^{}\n]*\)[^{}\n]*;[ \t]*(?:then|do)\b'
 hits = [
   "#!/bin/bash\n(\n  cd \"$clone\"\n  make\n)\n",
   "#!/bin/bash\nfor dir in a b; do\n  (cd \"$dir\" && make)\ndone\n",
   "#!/bin/sh\n[ -f key ] || (umask 077 && make key)\n",
+  "#!/bin/sh\nif (check) 2> /dev/null; then\n  echo\nfi\n",
 ]
 misses = [
   "#!/bin/bash\nnow=$(date) names=(a b)\nbuild() {\n  env -C \"$dir\" make\n}\n",
   "#!/bin/bash\nwhile read -r line; do echo; done < <(git status)\nif (( count > 1 )); then echo; fi\n",
+  "#!/bin/bash\nawk '{ if (block) print; while (n > 0) n-- }' file; if (( n )); then echo; fi\n",
   "#!/bin/bash\n# (see the note)\nawk '\n  (block || /^x/) && /y/ { n = 1 }\n' file\n",
 ]
 
