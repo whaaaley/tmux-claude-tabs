@@ -31,3 +31,30 @@ Go works out every argument of cmp.Or and errors.Join before the call, so a rena
 Write the steps one after another, each under if err == nil. What has to run either way, such as Close or os.Remove, may stay inside.
 Decided on 2026-12-25.
 """
+
+[patterns.runs-python]
+regex = '(?m)^#!.*python|\bpython3?\s+(-|\S*\.py)'
+hits = ["#!/usr/bin/env python3", "python3 - \"$@\" << 'PYTHON'", "nice python run.py", "python3 -c 'print(1)'"]
+misses = ["go run ./tools/report", "# no Python here", "python = \"old\""]
+
+[[rule]]
+title = "No file is Python"
+paths = ["**/*.py"]
+kind = "file"
+forbidden = true
+why = """
+A second language needs a runtime, checks and tests of its own on every computer that builds or uses the project.
+Write it in Go, or as a plain shell script when it only starts other programs.
+Decided on 2026-12-25.
+"""
+
+[[rule]]
+title = "No script runs Python"
+paths = ["scripts/**", "**/*.sh", ".hooks/**", ".github/**"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "runs-python" }]
+why = """
+A few lines of Python inside a script need the same runtime as a whole program, and no check reads them.
+Use a small Go program under go run, or what the shell already has.
+Decided on 2026-12-25.
+"""
