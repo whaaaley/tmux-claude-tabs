@@ -67,17 +67,29 @@ misses = [
   "# gh release create tags the newest commit\n",
 ]
 
-# Scripts have the same two in shell.toml. A `( )` in one of GitHub's own expressions holds no command.
+# Scripts have the same two in shell.toml. A `( )` in one of GitHub's own expressions, or in the condition of a script in another language, holds no command.
+# In turn: a command with an argument; a `(` alone on its line; one bare command as a line, after `run:`, `;`, `do`, `then` or `else`, or after `&&` and `||` where no expression stands before it; a condition.
 [patterns.subshell-in-workflow]
-regex = '^[ \t]*(?:[^#\s].*(?:[;&|{]|\b(?:do|then|else|run:|if|while|until))[ \t]*)?\([ \t]*[a-z][\w./-]*[ \t]+[^|=~&<>(!\s]'
+regex = '^[ \t]*(?:(?:[^#\s].*)?(?:[;&|{]|\b(?:do|then|else|run:|if|while|until))[ \t]*)?\([ \t]*[a-z][\w./-]*[ \t]+[^|=~&<>(!\s]|^[ \t]*(?:- )?(?:run:[ \t]*)?\([ \t]*$|^[ \t]*(?:(?:[^#\s].*)?(?:;|\b(?:do|then|else|run:))[ \t]*)?\([ \t]*[a-z][\w./-]*[ \t]*\)[ \t]*(?:$|[;&|>])|^[ \t]*(?:- )?(?:run:[ \t]*)?[a-z][^:=$\x27"{}#\n]*(?:&&|\|\|)[ \t]*\([ \t]*[a-z][\w./-]*[ \t]*\)|\b(?:if|elif|while|until)[ \t]+(?:![ \t]+)?\([^\n]*\)[ \t]*(?:;[ \t]*|\n[ \t]*)(?:then|do)\b'
 hits = [
   "        run: for one in a/*; do (cd \"$one\" && make) || exit 1; done\n",
   "        run: |\n          (cd a && make)\n",
+  "        run: |\n          (\n            cd a\n            make\n          )\n",
+  "        run: (make)\n",
+  "        run: (cd a && make)\n",
+  "        run: |\n          (make) > log\n",
+  "        run: cd a && (make)\n",
+  "        run: if (check); then make; fi\n",
+  "        run: |\n          while ! (check)\n          do make; done\n",
 ]
 misses = [
   "        if: (success() || failure()) && steps.a.outputs.b != 'c'\n",
   "        if: ${{ github.ref == 'a' && (github.event_name != 'b' || inputs.c) }}\n",
+  "        if: ${{ github.ref == 'a' && (inputs.c) }}\n",
+  "        if: (inputs.c)\n",
   "        run: state=$(gh api a --jq '[.b[] | select(.c == \"d\") | .e][0]')\n",
+  "          script: |\n            if (ready) return\n",
+  "        run: |\n          all=(a b)\n          release() {\n            make\n          }\n",
   "      # The step (see the note) waits.\n",
 ]
 
