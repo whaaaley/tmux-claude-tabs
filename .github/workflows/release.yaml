@@ -6,10 +6,6 @@ on:
       - main
   workflow_dispatch:
 
-concurrency:
-  group: release
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -49,6 +45,10 @@ jobs:
   release:
     name: Create Release
     needs: build
+    # A newer push stops an older one's check, which check.yaml sees to, and waits for a release that has begun, since one stopped partway could leave a tag or files without a release.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

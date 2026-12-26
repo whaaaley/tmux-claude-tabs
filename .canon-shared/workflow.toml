@@ -1,0 +1,69 @@
+version = 4
+
+# Rules for GitHub workflows and the release scripts they start, shared word for word with the sibling projects
+
+# A `runs-on` whose next line is anything but the job's time limit.
+[patterns.job-without-limit]
+regex = 'runs-on:[^\n]*\n[ \t]*(?:[^t\s]|t[^i])'
+hits = [
+  "  check:\n    runs-on: ubuntu-latest\n    steps:\n",
+  "  test:\n    runs-on: ${{ matrix.os }}\n    permissions:\n      contents: read\n    timeout-minutes: 10\n",
+]
+misses = ["  check:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n"]
+
+# Set for the whole workflow, or for the job that writes. A job of its own that only checks may cancel.
+[patterns.writes-and-cancels]
+regex = '^concurrency:[^\n]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+cancel-in-progress: true(?s:.*)contents: write|^      cancel-in-progress: true\n(?:(?:    [^\n]*)?\n)*?      contents: write|^      contents: write\n(?:(?:    [^\n]*)?\n)*?      cancel-in-progress: true'
+hits = [
+  "concurrency:\n  group: release\n  cancel-in-progress: true\njobs:\n  release:\n    permissions:\n      contents: write\n",
+  "jobs:\n  release:\n    concurrency:\n      group: release\n      cancel-in-progress: true\n    permissions:\n      contents: write\n",
+  "jobs:\n  release:\n    permissions:\n      contents: write\n\n    concurrency:\n      group: release\n      cancel-in-progress: true\n",
+]
+misses = [
+  "concurrency:\n  group: check\n  cancel-in-progress: true\npermissions:\n  contents: read\n  statuses: write\n",
+  "    concurrency:\n      group: release\n      cancel-in-progress: false\n    permissions:\n      contents: write\n",
+  "jobs:\n  check:\n    concurrency:\n      group: check\n      cancel-in-progress: true\n    steps: []\n\n  release:\n    concurrency:\n      group: release\n      cancel-in-progress: false\n    permissions:\n      contents: write\n",
+]
+
+# The whole line, with every argument but `--target`.
+[patterns.release-without-target]
+regex = '^[ \t]*[^#\n]*gh release create(?:[ \t]+(?:"[^"\n]*"|[^-"\s]\S*|-[^-\s]\S*|--[^t"\s]\S*|--t[^a\s]\S*))*[ \t]*$'
+hits = ["gh release create \"release-$GITHUB_RUN_NUMBER\" --title \"Release #$GITHUB_RUN_NUMBER\" --notes \"$NOTES\"\n"]
+misses = [
+  "gh release create \"v0.1.$N\" dist/* --target \"$GITHUB_SHA\" --title \"v$N\" --notes \"$NOTES\"\n",
+  "gh release create \"v$N\" --title \"v$N\" --target \"$GITHUB_SHA\"\n",
+  "# gh release create tags the newest commit\n",
+]
+
+[[rule]]
+title = "A job has a time limit"
+paths = [".github/workflows/*"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "job-without-limit" }]
+why = """
+GitHub stops a job without one after six hours, and a private repository pays for every minute.
+Write timeout-minutes on the line under runs-on, at about three times what the job takes.
+Decided on 2026-12-25.
+"""
+
+[[rule]]
+title = "A release is never cancelled halfway"
+paths = [".github/workflows/*"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "writes-and-cancels" }]
+why = """
+A release or a deploy stopped halfway leaves files without a release, or a version live that no release names.
+Give the job that ships its own concurrency group with cancel-in-progress: false. The check it calls has its own group, where a newer push still stops an older run.
+Decided on 2026-12-25.
+"""
+
+[[rule]]
+title = "A release names the commit that was checked"
+paths = [".github/workflows/*", "scripts/**"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "release-without-target" }]
+why = """
+Without --target, gh tags the newest commit of the main branch, which may be one pushed while the checks ran.
+Pass --target "$GITHUB_SHA".
+Decided on 2026-12-25.
+"""
