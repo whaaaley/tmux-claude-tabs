@@ -67,6 +67,25 @@ misses = [
   "# gh release create tags the newest commit\n",
 ]
 
+# Scripts have the same two in shell.toml. A `( )` in one of GitHub's own expressions holds no command.
+[patterns.subshell-in-workflow]
+regex = '^[ \t]*(?:[^#\s].*(?:[;&|{]|\b(?:do|then|else|run:|if|while|until))[ \t]*)?\([ \t]*[a-z][\w./-]*[ \t]+[^|=~&<>(!\s]'
+hits = [
+  "        run: for one in a/*; do (cd \"$one\" && make) || exit 1; done\n",
+  "        run: |\n          (cd a && make)\n",
+]
+misses = [
+  "        if: (success() || failure()) && steps.a.outputs.b != 'c'\n",
+  "        if: ${{ github.ref == 'a' && (github.event_name != 'b' || inputs.c) }}\n",
+  "        run: state=$(gh api a --jq '[.b[] | select(.c == \"d\") | .e][0]')\n",
+  "      # The step (see the note) waits.\n",
+]
+
+[patterns.case-in-workflow]
+regex = '^[ \t]*(?:[^#\s].*[;&|{:][ \t]*|[^#\s].*\b(?:do|then|else)[ \t]+)?case[ \t].*[ \t]in(?:\s|$)'
+hits = ["        run: |\n          case \"$A\" in\n            b) c ;;\n          esac\n"]
+misses = ["      # In case it is in use, wait.\n"]
+
 [[rule]]
 title = "A job has a time limit"
 paths = [".github/workflows/*"]
@@ -101,5 +120,19 @@ claims = [{ op = "not matches", pattern = "release-without-target" }]
 why = """
 Without --target, gh tags the newest commit of the main branch, which may be one pushed while the checks ran.
 Pass --target "$GITHUB_SHA", or --verify-tag where the tag was pushed before.
+Decided on 2026-12-25.
+"""
+
+[[rule]]
+title = "A workflow has no case statement and no subshell"
+paths = [".github/workflows/*"]
+kind = "file"
+claims = [
+  { op = "not matches", pattern = "subshell-in-workflow" },
+  { op = "not matches", pattern = "case-in-workflow" },
+]
+why = """
+Both are hard to read, as in a script, where shell.toml refuses them.
+Give one command its folder with env -C, use if, or move the step to a script with functions.
 Decided on 2026-12-25.
 """
