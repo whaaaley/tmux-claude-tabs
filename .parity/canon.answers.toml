@@ -57,7 +57,7 @@ verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
 [files."scripts/check"]
 
-[[files."scripts/check".17937033e37d]]
+[[files."scripts/check".0614df7da73f]]
 why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
 verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
@@ -73,6 +73,11 @@ verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper with two checks; canon is a rules tool with seven."
 
 [[files."scripts/check".5a206c9a28f3]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".7fa869c249e8]]
 why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
 verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
@@ -93,11 +98,6 @@ verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
 
 [[files."scripts/check".e1653a87aecd]]
-why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
-verdict = "project"
-behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
-
-[[files."scripts/check".fa9a235421cc]]
 why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
 verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
