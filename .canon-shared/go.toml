@@ -1,0 +1,33 @@
+version = 4
+
+# Rules for Go code, shared word for word with the sibling projects
+
+[patterns.read-error-dropped]
+regex = '\w+\s*,\s*_\s*:?=\s*os\.(?:ReadFile|ReadDir|Open|OpenFile)\('
+hits = ["text, _ := os.ReadFile(path)", "entries, _ = os.ReadDir(folder)", "file, _ := os.OpenFile(path, os.O_RDWR, 0o600)"]
+misses = ["text, err := os.ReadFile(path)", "_, err := os.ReadFile(path)", "text, _ := shipped.ReadFile(\"look.css\")", "home, _ := os.UserHomeDir()"]
+
+[patterns.change-inside-an-or]
+regex = '\b(?:cmp\.Or|errors\.Join)\(\s*(?:[^\n]|[,(]\n)*,\s*(?:os\.(?:WriteFile|Rename|Link|Symlink|Mkdir|MkdirAll|Truncate|Chmod|Create|OpenFile)|\w+\.Start)\('
+hits = ["cmp.Or(os.WriteFile(part, data, 0o600), os.Rename(part, path))", "cmp.Or(noIn, noOut, door.Start())", "errors.Join(err, os.Rename(part, path))", "cmp.Or(\n\terr,\n\tos.Rename(part, path),\n)"]
+misses = ["cmp.Or(err, file.Close())", "errors.Join(err, os.Remove(part))", "errors.Join(err, file.Sync())", "cmp.Or(os.WriteFile(path, data, 0o600), earlier)", "name := cmp.Or(given, \"none\")\nerr := os.Rename(part, path)"]
+
+[[rule]]
+title = "An unreadable file is not an empty one"
+paths = ["**/*.go", "!**/*_test.go"]
+claims = [{ op = "not matches", pattern = "read-error-dropped" }]
+why = """
+Without its error, a file that can't be read right now looks like one with nothing in it, and the next save writes that nothing over what was there.
+Take only fs.ErrNotExist for empty, and return or log every other error without changing anything.
+Decided on 2026-12-25.
+"""
+
+[[rule]]
+title = "A step that needs the one before it stands outside cmp.Or"
+paths = ["**/*.go", "!**/*_test.go"]
+claims = [{ op = "not matches", pattern = "change-inside-an-or" }]
+why = """
+Go works out every argument of cmp.Or and errors.Join before the call, so a rename written after a failed write still runs and puts a half-written file in place.
+Write the steps one after another, each under if err == nil. What has to run either way, such as Close or os.Remove, may stay inside.
+Decided on 2026-12-25.
+"""
