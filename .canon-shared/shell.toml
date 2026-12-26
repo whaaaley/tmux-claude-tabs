@@ -1,6 +1,7 @@
 version = 4
 
 # Rules for shell scripts, shared word for word with the sibling projects
+# They read files without an ending, which {script} matches, or with a shell's own, so pictures and models are never opened
 
 # A file that starts with a shell's `#!` line, then the word on a line that is no comment, at its start or after another command.
 [patterns.case-in-shell]
@@ -33,7 +34,7 @@ misses = [
 
 [[rule]]
 title = "A shell script has no case statement"
-paths = ["**"]
+paths = ["**/{script}", "**/*.sh", "**/*.bash"]
 kind = "file"
 claims = [{ op = "not matches", pattern = "case-in-shell" }]
 why = """
@@ -44,7 +45,7 @@ Decided on 2026-12-25.
 
 [[rule]]
 title = "A shell script has no subshell"
-paths = ["**"]
+paths = ["**/{script}", "**/*.sh", "**/*.bash"]
 kind = "file"
 claims = [{ op = "not matches", pattern = "subshell-in-shell" }]
 why = """
