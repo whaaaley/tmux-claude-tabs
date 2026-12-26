@@ -57,12 +57,47 @@ verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
 [files."scripts/check"]
 
-[[files."scripts/check".2bbbae7d7bbd]]
-why = "tmux-claude-tabs's script holds its lint, its tests and their coverage; canon's also checks its rules, decisions, charts and GitHub page."
+[[files."scripts/check".17937033e37d]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
 verdict = "project"
-behavior = "tmux-claude-tabs is a tmux helper; canon ships for Linux, macOS and Windows."
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".48aa0a8d40c7]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
 
 [[files."scripts/check".56be27aa5b23]]
 why = "tmux-claude-tabs's script holds its lint and tests, and names the one package Go must never reuse; canon's checks more."
 verdict = "project"
 behavior = "tmux-claude-tabs is a tmux helper with two checks; canon is a rules tool with seven."
+
+[[files."scripts/check".5a206c9a28f3]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".a6a1e2603e10]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".b479d7c12094]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".bbfc22ecd76a]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".e1653a87aecd]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."
+
+[[files."scripts/check".fa9a235421cc]]
+why = "tmux-claude-tabs has the plain form the owner approved: lint, test and cov, each a function; canon's locked script holds four more checks of its own."
+verdict = "project"
+behavior = "tmux-claude-tabs is a tmux helper with three checks; canon is a rules tool with seven."

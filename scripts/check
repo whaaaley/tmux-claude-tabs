@@ -1,28 +1,27 @@
 #!/usr/bin/env bash
+# Runs one check by name, such as `scripts/check lint`.
 set -euo pipefail
 
-case "${1:-}" in
-  lint)
-    unformatted=$(gofmt -l .)
-    if [ -n "$unformatted" ]; then
-      echo "gofmt would change:" >&2
-      echo "$unformatted" >&2
-      exit 1
-    fi
-    go vet ./...
-    ;;
-  test)
-    # tabs builds the program with go build and starts tmux, and Go does not track what those read, so its tests always run again.
-    failed=0
-    go test $(go list ./... | grep -v '/tabs$') || failed=1
-    go test -count=1 ./tabs || failed=1
-    [ $failed = 0 ]
-    ;;
-  cov)
-    go test -count=1 -cover ./...
-    ;;
-  *)
-    echo "usage: scripts/check lint|test|cov" >&2
-    exit 2
-    ;;
-esac
+lint() {
+  unformatted=$(gofmt -l .)
+  if [[ -n $unformatted ]]; then
+    echo "gofmt would change:" >&2
+    echo "$unformatted" >&2
+    exit 1
+  fi
+  go vet ./...
+}
+
+# tabs builds the program with go build and starts tmux, and Go does not track what those read, so its tests always run again.
+test() {
+  failed=0
+  go test $(go list ./... | grep -v '/tabs$') || failed=1
+  go test -count=1 ./tabs || failed=1
+  return $failed
+}
+
+cov() {
+  go test -count=1 -cover ./...
+}
+
+"${1:?name a check, such as lint}"

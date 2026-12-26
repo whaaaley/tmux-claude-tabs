@@ -1,6 +1,6 @@
 version = 4
 gitignore = true
 ignore = [".git/**", ".saga/**"]
-uses = [".canon-shared/go.toml", ".canon-shared/owner.toml"]
+uses = [".canon-shared/go.toml", ".canon-shared/owner.toml", ".canon-shared/shell.toml"]
 
 [keys]
