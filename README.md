@@ -143,6 +143,7 @@ Nothing has been proposed and declined yet.
 1. Clone the repository. On the first build, Go downloads the version `go.mod` names if yours is older.
 2. Make your change, and run both checks in [Testing instructions](#testing-instructions) before each commit.
 3. Write each commit message as a [Conventional Commits](https://www.conventionalcommits.org/) subject, such as `fix: stop the blink when the window closes`.
+4. Run `git config core.hooksPath .hooks` once in your clone, so git refuses a message in another form.
 
 ## License
 
