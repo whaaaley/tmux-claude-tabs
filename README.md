@@ -1,5 +1,7 @@
 # tmux-claude-tabs
 
+**See which Claude is working, and which one waits for you.**
+
 tmux-claude-tabs shows what each [Claude Code](https://claude.com/claude-code) session is doing on its tmux window tab. The tab turns orange while Claude works, blinks while Claude asks you a question with its AskUserQuestion prompt, and goes back to plain when Claude is done or idle. Claude Code's hooks run it; you install those hooks once.
 
 ![A tmux bar where the api and docs tabs turn orange, the tests tab blinks, and each goes plain when it finishes](docs/demo.gif)
