@@ -115,7 +115,7 @@ Hooks can fire close together, such as the end of one tool and the start of the 
 
 Run the checks from the repository's root:
 
-- `scripts/check lint` fails if `gofmt` would reformat any file, then runs `go vet ./...`.
+- `scripts/check lint` fails if `gofmt` would reformat any file, then runs `go vet ./...` and `canon check`, which needs [canon](https://github.com/whaaaley/canon) installed and does not run in CI.
 - `scripts/check test` runs `go test ./...`.
 
 The unit tests drive every command against a stand-in for tmux, and install and uninstall against settings files they write into a temporary folder. The integration tests, whose names start with `TestIntegration`, start a fresh tmux server of their own for each test with tmux's `-L` socket flag, so they never touch your tmux, and kill it when they finish. They need `tmux` on your `PATH`, and they skip when it is missing.
