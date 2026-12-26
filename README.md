@@ -2,7 +2,7 @@
 
 **See which Claude is working, and which one waits for you.**
 
-tmux-claude-tabs shows what each [Claude Code](https://claude.com/claude-code) session is doing on its tmux window tab. The tab turns orange while Claude works, blinks while Claude asks you a question with its AskUserQuestion prompt, and goes back to plain when Claude is done or idle. Claude Code's hooks run it; you install those hooks once.
+Tmux-claude-tabs shows what each [Claude Code](https://claude.com/claude-code) session is doing on its tmux window tab. The tab turns orange while Claude works, blinks while Claude asks you a question with its AskUserQuestion prompt, and goes back to plain when Claude is done or idle. Claude Code's hooks run it; you install those hooks once.
 
 ![A tmux bar where the api and docs tabs turn orange, the tests tab blinks, and each goes plain when it finishes](docs/demo.gif)
 
@@ -14,14 +14,14 @@ The program starts in `main.go`.
 
 With several Claude Code sessions open in tmux windows, the tab bar shows only their names. To see which sessions are working and which are waiting on you, you have to switch to each window.
 
-Claude Code can run a command on events such as a prompt being sent, a tool starting or a turn ending. tmux-claude-tabs is that command: each event sets the style of the tab holding the session, so the tab bar shows every session's state at once.
+Claude Code can run a command on events such as a prompt being sent, a tool starting or a turn ending. Tmux-claude-tabs is that command: each event sets the style of the tab holding the session, so the tab bar shows every session's state at once.
 
 ## Install
 
-tmux-claude-tabs needs:
+Tmux-claude-tabs needs:
 
 - **Go 1.21 or later**, to build it. If your Go is older than the version `go.mod` names, Go downloads that version itself, as long as `GOTOOLCHAIN` is left at its default, `auto`.
-- **tmux**, with Claude Code running inside it.
+- **Tmux**, with Claude Code running inside it.
 
 To install it:
 
@@ -57,7 +57,7 @@ set-option -g @claude-tabs-working-bg "#6d4336"
 
 `on`, `ask` and `off` act on the window holding the pane in `$TMUX_PANE`, which tmux sets for every program in a pane. Run outside tmux, they do nothing. They read and ignore anything on standard input, where Claude Code passes the event, and they accept and ignore a trailing `--installed` flag, which install adds to mark its own hooks.
 
-tmux-claude-tabs exits with one of these codes:
+Tmux-claude-tabs exits with one of these codes:
 
 - 0 on success, and from `on`, `ask` and `off` in every case, including outside tmux and when tmux itself fails, so a hook never interrupts a Claude Code session.
 - 1 when install or uninstall cannot finish, such as a settings file that is not valid JSON or keeps changing while it writes. It prints the reason on standard error and leaves the file as it was.
@@ -122,7 +122,7 @@ The unit tests drive every command against a stand-in for tmux, and install and 
 
 ## Code style
 
-tmux-claude-tabs is standard Go with no dependencies outside the standard library. CI fails when `gofmt` would change a file or `go vet` reports a problem.
+Tmux-claude-tabs is standard Go with no dependencies outside the standard library. CI fails when `gofmt` would change a file or `go vet` reports a problem.
 
 Keep tmux calls behind the package's tmux interface and file paths as arguments, so the logic stays testable without a tmux server.
 
@@ -136,7 +136,7 @@ Nothing has been proposed and declined yet.
 
 **A tab never changes color.** The session started before the hooks were installed. Type `/hooks` in it once and close the menu, or restart it.
 
-**The tab you are on stays its usual color.** tmux draws the current window with `window-status-current-style`, which tmux-claude-tabs leaves alone, so only the tabs of other windows show a session's state.
+**The tab you are on stays its usual color.** Tmux draws the current window with `window-status-current-style`, which tmux-claude-tabs leaves alone, so only the tabs of other windows show a session's state.
 
 ## Contributing
 
@@ -146,4 +146,4 @@ Nothing has been proposed and declined yet.
 
 ## License
 
-tmux-claude-tabs is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
+Tmux-claude-tabs is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
