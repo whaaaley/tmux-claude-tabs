@@ -5,24 +5,32 @@ version = 4
 
 # A file that starts with a shell's `#!` line, then the word on a line that is no comment, at its start or after another command.
 [patterns.case-in-shell]
-regex = '\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*(?:[;&|{]|\b(?:then|do|else)))?[ \t]*case[ \t].*[ \t]in(?:\s|\z)'
+regex = '\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*(?:[;&|{]|\b(?:then|do|else)))?[ \t]*case(?:[ \t].*[ \t]in(?:\s|\z)|(?:[ \t]|\\\n)+(?:"[^"\n]*"|\x27[^\x27\n]*\x27|[^\s"\x27\\]+)+(?:[ \t]|\\\n)*(?:\n[ \t]*(?:#.*)?)+in(?:\s|\z))'
 hits = [
   "#!/usr/bin/env bash\nset -e\ncase \"${1:-}\" in\n  lint) go vet ;;\nesac\n",
   "#!/bin/sh\nfor url; do case $url in ./*) echo ;; esac; done\n",
+  "#!/bin/sh\ncase x\nin x) echo yes;; esac\n",
+  "#!/bin/sh\ncase \"${1:-}\"\n  # why\n\n  in x) echo yes;; esac\n",
 ]
 misses = [
   "#!/usr/bin/env bash\n# In case it is in use, wait.\nlint() {\n  go vet\n}\n",
   "#!/bin/sh\necho \"just in case\"\n",
+  "#!/bin/sh\necho one of a case\nin_use=1\n",
   "#!/usr/bin/env node\nswitch (a) {\n  case b in c:\n}\n",
 ]
 
 # A `(` where a command could start, holding a command, also after `if` or `while` when `then` or `do` follows on that line. `$( )`, `<( )`, an array, a function's `()` and a program in awk or jq are something else.
 [patterns.subshell-in-shell]
-regex = '\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*(?:[;&|{!]|\b(?:then|do|else))[ \t]+|[ \t]*)\([ \t]*(?:\n|[a-z][\w./-]*(?:[ \t]*[);&]|[ \t]+[^|=~&<>(!\s]))|\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*[;&|{])?[ \t]*(?:if|elif|while|until)[ \t]+\([ \t]*[a-z][^{}\n]*\)[^{}\n]*;[ \t]*(?:then|do)\b'
+regex = '\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*(?:[;&|{!]|\b(?:then|do|else))[ \t]+|[ \t]*)\([ \t]*(?:\n|[a-z][\w./-]*(?:[ \t]*[);&]|[ \t]+[^|=~&<>(!\s])|(?:[./~][\w./~-]*/[\w./-]+|[A-Z_][\w.-]*|\$[A-Za-z_]\w*|\$\{[^}\n]*\}[\w./-]*|"[$./~][^"\n]*"[\w./-]*)(?:[ \t]*[);&]|[ \t]+[^|=~&<>(!\s*+%?])|[A-Za-z_]\w*=(?:"[^"\n]*"|[^\s"();&=]*)[ \t]+[\w."$/~])|\A#!.*\b(?:ba|da|z|k)?sh\b.*\n(?s:.*\n)?(?:[ \t]*[^#\s].*[;&|{])?[ \t]*(?:if|elif|while|until)[ \t]+\([ \t]*[a-z][^{}\n]*\)[^{}\n]*;[ \t]*(?:then|do)\b'
 hits = [
   "#!/bin/bash\n(\n  cd \"$clone\"\n  make\n)\n",
   "#!/bin/bash\nfor dir in a b; do\n  (cd \"$dir\" && make)\ndone\n",
   "#!/bin/sh\n[ -f key ] || (umask 077 && make key)\n",
+  "#!/bin/sh\n(./scripts/check lint)\n",
+  "#!/bin/sh\n(\"$app\" preview)\n",
+  "#!/bin/sh\ntrue && ($app)\n",
+  "#!/bin/sh\n(FOO=1 make)\n",
+  "#!/bin/sh\n(MAKE all)\n",
   "#!/bin/sh\nif (check) 2> /dev/null; then\n  echo\nfi\n",
 ]
 misses = [
@@ -52,4 +60,21 @@ why = """
 Commands in ( ) run in a copy of the shell, so a cd or a variable set there is gone after it, and nothing says so.
 Write a function, or give one command its folder with env -C. A command's output read with $( ) is fine.
 Decided on 2026-12-25.
+"""
+
+# A first line that is no `#!` line. An empty file has none.
+[patterns.no-shebang]
+regex = '\A(?:[^#]|#[^!]|#\z)'
+hits = ["# Sourced by the other scripts.\nset -e\n", "set -e\n", "\n#!/bin/sh\n"]
+misses = ["#!/bin/sh\nset -e\n", "#!/usr/bin/env node\n", ""]
+
+[[rule]]
+title = "A script says in its first line what runs it"
+paths = ["scripts/**/{script}", "**/scripts/**/{script}"]
+kind = "file"
+claims = [{ op = "not matches", pattern = "no-shebang" }]
+why = """
+The two rules above read only what begins with a shell's `#!` line, so a helper without one could hold anything.
+Start it with `#!/bin/sh` or `#!/usr/bin/env bash`, also when other scripts only source it.
+Decided on 2026-12-27.
 """
